@@ -30,7 +30,28 @@ jobs:
         run: |
           mkdir twa
           cd twa
-          bubblewrap init --manifest="https://vladislavroman93-pixel.github.io/school-site/manifest.json" --directory=. --skipPwaValidation
+          # Передаем все параметры явно, чтобы избежать зависаний на вопросах
+          bubblewrap init \
+            --manifest="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
+            --directory=. \
+            --skipPwaValidation \
+            --appVersionName="1.0.0" \
+            --appVersionCode="1" \
+            --packageId="ru.schoolschedule.app" \
+            --host="vladislavroman93-pixel.github.io" \
+            --name="Школьное расписание" \
+            --launcherName="Расписание" \
+            --themeColor="#2563eb" \
+            --backgroundColor="#f5f7fb" \
+            --startUrl="/school-site/" \
+            --iconUrl="https://vladislavroman93-pixel.github.io/school-site/icon-512.png" \
+            --maskableIconUrl="https://vladislavroman93-pixel.github.io/school-site/icon-512.png" \
+            --webManifestUrl="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
+            --enableNotifications="true" \
+            --enableSiteSettingsShortcut="false" \
+            --fallbackType="customtabs" \
+            --orientation="portrait" \
+            --fingerprints=""
 
       - name: Build APK
         run: |
