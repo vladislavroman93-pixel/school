@@ -24,31 +24,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
-
       - name: Install Capacitor CLI
         run: npm install -g @capacitor/cli
 
       - name: Create Capacitor Project
         run: |
-          # Создаем минимальный package.json
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          
-          # Инициализируем Capacitor
           npx cap init "Школьное расписание" "ru.schoolschedule.app" --web-dir=.
-          
-          # Добавляем Android платформу
           npx cap add android
-          
-          # Синхронизируем файлы сайта в проект
           npx cap sync android
 
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
+          # Явно указываем, где лежит Android SDK на серверах GitHub
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
           ./gradlew assembleDebug
 
       - name: Upload APK
