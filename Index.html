@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Школьное расписание: уроки, звонки и домашние задания</title>
+<meta name="description" content="Уроки, звонки и домашние задания в одном приложении. Работает офлайн, не требует установки из магазинов.">
+<meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f131c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Crect x='14' y='17' width='36' height='33' rx='6'/%3E%3Cpath d='M14 28h36M24 12v10M40 12v10M23 38h6M35 38h6'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--primary:#2563eb;--on-primary:#ffffff;--primary-soft:#dbe6ff;--on-primary-soft:#12347e;--bg:#f5f7fb;--surface:#ffffff;--text:#171b24;--muted:#555e70;--line:#dde2ec;--shadow:0 1px 2px rgba(20,35,70,.06),0 8px 24px rgba(20,35,70,.08);--shadow-hover:0 2px 4px rgba(20,35,70,.08),0 14px 34px rgba(20,35,70,.13);--radius:16px;}
+@media (prefers-color-scheme:dark){:root{--primary:#8fb2ff;--on-primary:#06215c;--primary-soft:#1d3566;--on-primary-soft:#dbe6ff;--bg:#0f131c;--surface:#1a202c;--text:#e8ebf3;--muted:#a7b0c2;--line:#2c3444;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);--shadow-hover:0 2px 4px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4);}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden}
+.container{width:100%;max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+svg{display:block;flex:none}.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-weight:700;font-size:1.05rem}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+nav{display:none;gap:4px}nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 16px;border-radius:999px}nav a:hover{background:var(--primary-soft);color:var(--on-primary-soft)}
+.hero{padding:48px 0 56px}.hero-grid{display:grid;gap:48px;align-items:center}.hero-text{text-align:center}
+h1{font-size:clamp(2.1rem,7vw,3.5rem);line-height:1.1;letter-spacing:-.02em}
+.lead{margin:20px auto 32px;max-width:34em;font-size:clamp(1.05rem,2.5vw,1.2rem);color:var(--muted)}
+.actions{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-family:inherit;font-size:1.05rem;font-weight:600;line-height:1;text-decoration:none;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.phone{width:min(300px,100%);margin:0 auto;padding:12px;border-radius:40px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-hover)}
+.screen{border-radius:30px;background:var(--bg);padding:20px 14px 16px;display:grid;gap:10px}
+.now{background:var(--primary);color:var(--on-primary);border-radius:var(--radius);padding:16px}
+.lesson{display:flex;justify-content:space-between;gap:8px;background:var(--surface);border-radius:var(--radius);padding:12px 14px;font-size:.9rem;font-weight:600}
+.lesson span:last-child{color:var(--muted);font-weight:500}
+.section{padding:48px 0}h2{font-size:clamp(1.6rem,4.5vw,2.2rem);text-align:center;line-height:1.2;margin-bottom:32px}
+.grid{display:grid;gap:16px}.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.card h3{font-size:1.15rem;line-height:1.3;margin-bottom:8px}
+.chip{width:52px;height:52px;border-radius:var(--radius);background:var(--primary-soft);color:var(--on-primary-soft);display:grid;place-items:center;margin-bottom:16px}
+.chip .icon{width:28px;height:28px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:32px 0;text-align:center;color:var(--muted)}
+@media(min-width:960px){.hero-grid{grid-template-columns:1.35fr 1fr}.hero-text{text-align:left}.actions{justify-content:flex-start}.features{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="container header-inner"><a class="brand" href="#top"><span class="logo"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Школьное расписание</a><nav><a href="#features">Возможности</a><a href="#install">Как установить</a></nav></div></header>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C10 4.5 7 4 3 4.5V19c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V4.5C17 4 14 4.5 12 6v14.5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></symbol></svg>
+<main id="top">
+<section class="hero"><div class="container hero-grid"><div class="hero-text reveal"><h1>Твоё расписание всегда под&nbsp;рукой</h1><p class="lead">Уроки, звонки и домашние задания в одном приложении. Работает офлайн.</p><div class="actions"><a class="btn" id="openApp" href="app.html">Открыть приложение <svg class="icon"><use href="#i-open"/></svg></a><a class="btn" href="app.apk" download>Скачать APK</a></div></div>
+<div><div class="phone"><div class="screen"><div class="screen-title">Сегодня</div><div class="now"><small>Сейчас идёт</small><strong>Алгебра</strong><p>Кабинет 24. До звонка 17 минут</p></div><div class="lesson"><span>Физика</span><span>10:25</span></div><div class="lesson"><span>Литература</span><span>11:25</span></div><div class="lesson"><span>Английский язык</span><span>12:20</span></div></div></div></div></div></section>
+<section class="section" id="features"><div class="container"><h2>Возможности</h2><div class="grid features">
+<article class="card"><div class="chip"><svg class="icon"><use href="#i-calendar"/></svg></div><h3>Расписание на неделю</h3><p>Все уроки по дням.</p></article>
+<article class="card"><div class="chip"><svg class="icon"><use href="#i-bell"/></svg></div><h3>Звонки и перемены</h3><p>Время начала и конца.</p></article>
+<article class="card"><div class="chip"><svg class="icon"><use href="#i-book"/></svg></div><h3>Домашние задания</h3><p>Записывай задания.</p></article>
+<article class="card"><div class="chip"><svg class="icon"><use href="#i-clock"/></svg></div><h3>Карточка «Сейчас идёт»</h3><p>Показывает текущий урок.</p></article>
+</div></div></section>
+</main>
+<footer><div class="container"><p>Сделано с любовью для школьников</p></div></footer>
+</body>
+</html>
