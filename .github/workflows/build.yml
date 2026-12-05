@@ -1,4 +1,4 @@
-name: Build TWA APK
+name: Build APK with Capacitor
 
 on:
   push:
@@ -10,7 +10,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -23,53 +24,35 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Bubblewrap
-        run: npm i -g @bubblewrap/cli
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
 
-      - name: Configure Bubblewrap JDK
-        run: |
-          mkdir -p ~/.bubblewrap
-          # Жестко указываем стандартный путь к Java на серверах GitHub
-          printf '{"jdkPath":"/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.10-7/x64"}' > ~/.bubblewrap/config.json
-          cat ~/.bubblewrap/config.json
+      - name: Install Capacitor CLI
+        run: npm install -g @capacitor/cli
 
-      - name: Initialize Bubblewrap
+      - name: Create Capacitor Project
         run: |
-          mkdir twa
-          cd twa
-          # Передаем "Y" на случай, если он спросит про установку JDK, чтобы не завис
-          echo "Y" | bubblewrap init --manifest="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
-            --directory=. \
-            --skipPwaValidation \
-            --appVersionName="1.0.0" \
-            --appVersionCode="1" \
-            --packageId="ru.schoolschedule.app" \
-            --host="vladislavroman93-pixel.github.io" \
-            --name="Школьное расписание" \
-            --launcherName="Расписание" \
-            --themeColor="#2563eb" \
-            --backgroundColor="#f5f7fb" \
-            --startUrl="/school-site/" \
-            --iconUrl="https://vladislavroman93-pixel.github.io/school-site/icon-512.png" \
-            --maskableIconUrl="https://vladislavroman93-pixel.github.io/school-site/icon-512.png" \
-            --webManifestUrl="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
-            --enableNotifications="true" \
-            --enableSiteSettingsShortcut="false" \
-            --fallbackType="customtabs" \
-            --orientation="portrait" \
-            --fingerprints=""
+          # Создаем минимальный package.json
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          
+          # Инициализируем Capacitor
+          npx cap init "Школьное расписание" "ru.schoolschedule.app" --web-dir=.
+          
+          # Добавляем Android платформу
+          npx cap add android
+          
+          # Синхронизируем файлы сайта в проект
+          npx cap sync android
 
       - name: Build APK
         run: |
-          cd twa
-          # Пароли для подписи, чтобы не спрашивал
-          export BUBBLEWRAP_KEYSTORE_PASSWORD="android"
-          export BUBBLEWRAP_KEY_PASSWORD="android"
-          # Собираем
-          bubblewrap build --skipPwaValidation
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: twa/app-release-signed.apk
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
