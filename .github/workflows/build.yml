@@ -29,14 +29,16 @@ jobs:
       - name: Configure Bubblewrap JDK
         run: |
           mkdir -p ~/.bubblewrap
-          printf '{"jdkPath":"%s"}' "$JAVA_HOME" > ~/.bubblewrap/config.json
+          # Жестко указываем стандартный путь к Java на серверах GitHub
+          printf '{"jdkPath":"/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.10-7/x64"}' > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
 
       - name: Initialize Bubblewrap
         run: |
           mkdir twa
           cd twa
-          bubblewrap init --manifest="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
+          # Передаем "Y" на случай, если он спросит про установку JDK, чтобы не завис
+          echo "Y" | bubblewrap init --manifest="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
             --directory=. \
             --skipPwaValidation \
             --appVersionName="1.0.0" \
@@ -60,8 +62,10 @@ jobs:
       - name: Build APK
         run: |
           cd twa
+          # Пароли для подписи, чтобы не спрашивал
           export BUBBLEWRAP_KEYSTORE_PASSWORD="android"
           export BUBBLEWRAP_KEY_PASSWORD="android"
+          # Собираем
           bubblewrap build --skipPwaValidation
 
       - name: Upload APK
