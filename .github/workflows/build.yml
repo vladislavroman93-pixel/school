@@ -26,13 +26,19 @@ jobs:
       - name: Install Bubblewrap
         run: npm i -g @bubblewrap/cli
 
+      - name: Configure Bubblewrap Paths
+        run: |
+          # Явно указываем Bubblewrap, где находится Java, чтобы он не спрашивал
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\"}" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
+
       - name: Initialize Bubblewrap
         run: |
           mkdir twa
           cd twa
-          # Передаем все параметры явно, чтобы избежать зависаний на вопросах
-          bubblewrap init \
-            --manifest="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
+          # Создаем проект. Флаг --skipPwaValidation убирает лишние проверки
+          bubblewrap init --manifest="https://vladislavroman93-pixel.github.io/school-site/manifest.json" \
             --directory=. \
             --skipPwaValidation \
             --appVersionName="1.0.0" \
@@ -56,6 +62,9 @@ jobs:
       - name: Build APK
         run: |
           cd twa
+          # Собираем APK. Пароли для подписи передаем через переменные окружения, чтобы не было вопросов
+          export BUBBLEWRAP_KEYSTORE_PASSWORD="android"
+          export BUBBLEWRAP_KEY_PASSWORD="android"
           bubblewrap build --skipPwaValidation
 
       - name: Upload APK
