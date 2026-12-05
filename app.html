@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Школьное расписание — Приложение</title>
+<meta name="description" content="Уроки, звонки и домашние задания в одном приложении. Работает офлайн.">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --primary:#2563eb;
+  --on-primary:#ffffff;
+  --primary-soft:#dbe6ff;
+  --on-primary-soft:#12347e;
+  --bg:#f5f7fb;
+  --surface:#ffffff;
+  --text:#171b24;
+  --muted:#555e70;
+  --line:#dde2ec;
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --primary:#8fb2ff;
+    --on-primary:#06215c;
+    --primary-soft:#1d3566;
+    --on-primary-soft:#dbe6ff;
+    --bg:#0f131c;
+    --surface:#1a202c;
+    --text:#e8ebf3;
+    --muted:#a7b0c2;
+    --line:#2c3444;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:84px}
+header{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:1.1rem;font-weight:700}
+.pill{background:var(--primary-soft);color:var(--on-primary-soft);font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px}
+main{max-width:720px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.now-card{background:var(--primary);color:var(--on-primary);border:none}
+.now-card small{opacity:.9;font-weight:600}
+.now-card strong{display:block;font-size:1.4rem;margin:4px 0}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:999px;font-weight:600;cursor:pointer;white-space:nowrap}
+.day-btn.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.muted{color:var(--muted);font-size:.88rem}
+.hw-form{display:grid;gap:8px;margin-top:10px}
+input,button{font-family:inherit;font-size:.95rem}
+input{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}
+.btn-primary{background:var(--primary);color:var(--on-primary);border:none;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer}
+.hw-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hw-item:last-child{border-bottom:none}
+.hw-item.done span{text-decoration:line-through;color:var(--muted)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px}
+.tab-btn{background:none;border:none;color:var(--muted);font-weight:600;padding:8px;border-radius:12px;cursor:pointer}
+.tab-btn.active{background:var(--primary-soft);color:var(--on-primary-soft)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Школьное расписание</h1>
+  <span class="pill" id="weekParityBadge">Верхняя неделя</span>
+</header>
+
+<main>
+  <section class="card now-card" id="liveCard">
+    <small>Сейчас идёт</small>
+    <strong id="liveSubject">Алгебра</strong>
+    <p id="liveMeta">1-й урок · 08:30–09:15 · каб. 302</p>
+  </section>
+
+  <section id="view-schedule" class="card">
+    <div class="days" id="dayButtons"></div>
+    <div id="lessonsList" style="margin-top:12px"></div>
+  </section>
+
+  <section id="view-bells" class="card hidden">
+    <h2 style="font-size:1.05rem;margin-bottom:8px">Расписание звонков</h2>
+    <div id="bellsList"></div>
+  </section>
+
+  <section id="view-homework" class="card hidden">
+    <h2 style="font-size:1.05rem;margin-bottom:8px">Домашние задания</h2>
+    <div id="hwList"></div>
+    <form class="hw-form" id="hwForm">
+      <input type="text" id="hwSubject" placeholder="Предмет (например, Математика)" required>
+      <input type="text" id="hwText" placeholder="Что задали (например, № 142, 144)" required>
+      <button type="submit" class="btn-primary">Добавить задание</button>
+    </form>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Разделы приложения">
+  <button class="tab-btn active" data-tab="schedule">Уроки</button>
+  <button class="tab-btn" data-tab="bells">Звонки</button>
+  <button class="tab-btn" data-tab="homework">ДЗ</button>
+</nav>
+
+<script>
+const DAYS = [
+  { iso: 1, label: 'Пн' },
+  { iso: 2, label: 'Вт' },
+  { iso: 3, label: 'Ср' },
+  { iso: 4, label: 'Чт' },
+  { iso: 5, label: 'Пт' },
+  { iso: 6, label: 'Сб' }
+];
+
+const BELLS = [
+  { num: 1, start: '08:30', end: '09:15' },
+  { num: 2, start: '09:25', end: '10:10' },
+  { num: 3, start: '10:25', end: '11:10' },
+  { num: 4, start: '11:25', end: '12:10' },
+  { num: 5, start: '12:20', end: '13:05' },
+  { num: 6, start: '13:15', end: '14:00' }
+];
+
+const DEFAULT_LESSONS = [
+  { dayIso: 1, num: 1, subject: 'Алгебра', room: '302', teacher: 'Иванова Е.П.' },
+  { dayIso: 1, num: 2, subject: 'Русский язык', room: '204', teacher: 'Смирнова А.В.' },
+  { dayIso: 1, num: 3, subject: 'Физика', room: '401', teacher: 'Петров В.Н.' },
+  { dayIso: 2, num: 1, subject: 'Геометрия', room: '302', teacher: 'Иванова Е.П.' },
+  { dayIso: 2, num: 2, subject: 'Информатика', room: '108', teacher: 'Соколов Д.К.' },
+  { dayIso: 3, num: 1, subject: 'История', room: '210', teacher: 'Морозова Н.С.' },
+  { dayIso: 4, num: 1, subject: 'Литература', room: '204', teacher: 'Смирнова А.В.' },
+  { dayIso: 5, num: 1, subject: 'Английский язык', room: '112', teacher: 'Волкова О.И.' },
+  { dayIso: 6, num: 1, subject: 'Физкультура', room: 'Зал', teacher: 'Орлов А.П.' }
+];
+
+const HW_STORAGE_KEY = 'school_schedule_hw_v1';
+let selectedDay = new Date().getDay() === 0 ? 1 : Math.min(6, new Date().getDay());
+let homework = JSON.parse(localStorage.getItem(HW_STORAGE_KEY) || '[]');
+
+function saveHomework() {
+  localStorage.setItem(HW_STORAGE_KEY, JSON.stringify(homework));
+}
+
+function renderDays() {
+  const container = document.getElementById('dayButtons');
+  container.innerHTML = '';
+  DAYS.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (d.iso === selectedDay ? ' active' : '');
+    btn.textContent = d.label;
+    btn.onclick = () => {
+      selectedDay = d.iso;
+      renderDays();
+      renderLessons();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function renderLessons() {
+  const list = document.getElementById('lessonsList');
+  const bellsByNum = Object.fromEntries(BELLS.map(b => [b.num, b]));
+  const items = DEFAULT_LESSONS.filter(l => l.dayIso === selectedDay).sort((a, b) => a.num - b.num);
+  if (!items.length) {
+    list.innerHTML = '<p class="muted">Уроков на этот день пока нет.</p>';
+    return;
+  }
+  list.innerHTML = items.map(l => {
+    const bell = bellsByNum[l.num];
+    const timeStr = bell ? `${bell.start}–${bell.end}` : '';
+    return `<div class="row">
+      <div>
+        <strong>${l.num}. ${l.subject}</strong>
+        <div class="muted">${l.teacher}${l.room ? ' · каб. ' + l.room : ''}</div>
+      </div>
+      <span class="muted">${timeStr}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderBells() {
+  const list = document.getElementById('bellsList');
+  list.innerHTML = BELLS.map(b => `
+    <div class="row">
+      <strong>${b.num}-й урок</strong>
+      <span class="muted">${b.start} – ${b.end}</span>
+    </div>
+  `).join('');
+}
+
+function renderHomework() {
+  const list = document.getElementById('hwList');
+  if (!homework.length) {
+    list.innerHTML = '<p class="muted">Домашних заданий пока нет.</p>';
+    return;
+  }
+  list.innerHTML = homework.map((item, idx) => `
+    <div class="hw-item ${item.done ? 'done' : ''}">
+      <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleHw(${idx})">
+      <span><strong>${item.subject}:</strong> ${item.text}</span>
+    </div>
+  `).join('');
+}
+
+window.toggleHw = function(idx) {
+  homework[idx].done = !homework[idx].done;
+  saveHomework();
+  renderHomework();
+};
+
+document.getElementById('hwForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const subjectInput = document.getElementById('hwSubject');
+  const textInput = document.getElementById('hwText');
+  const subject = subjectInput.value.trim();
+  const text = textInput.value.trim();
+  if (!subject || !text) return;
+  homework.unshift({ subject, text, done: false });
+  saveHomework();
+  renderHomework();
+  subjectInput.value = '';
+  textInput.value = '';
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    ['schedule', 'bells', 'homework'].forEach(name => {
+      document.getElementById('view-' + name).classList.toggle('hidden', name !== tab);
+    });
+  });
+});
+
+function updateLiveCard() {
+  const todayIso = new Date().getDay() === 0 ? 7 : new Date().getDay();
+  const todayLessons = DEFAULT_LESSONS.filter(l => l.dayIso === todayIso).sort((a, b) => a.num - b.num);
+  const first = todayLessons[0] || DEFAULT_LESSONS[0];
+  const bell = BELLS.find(b => b.num === first.num) || BELLS[0];
+  document.getElementById('liveSubject').textContent = first.subject;
+  document.getElementById('liveMeta').textContent =
+    `${first.num}-й урок · ${bell.start}–${bell.end}${first.room ? ' · каб. ' + first.room : ''}`;
+}
+
+renderDays();
+renderLessons();
+renderBells();
+renderHomework();
+updateLiveCard();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
